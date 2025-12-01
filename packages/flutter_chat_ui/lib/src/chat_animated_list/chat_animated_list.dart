@@ -652,8 +652,15 @@ class _ChatAnimatedListState extends State<ChatAnimatedList>
 
   void _scrollToEnd(Message data) {
     // Used during pagination. Here we prevent scrolling to the end
-    // when adding new messages with pagination.
-    if (context.read<LoadMoreNotifier>().isLoadingNewer) return;
+    // when adding new messages with pagination (both older and newer).
+    final loadMoreNotifier = context.read<LoadMoreNotifier>();
+    debugPrint('[ChatAnimatedList] _scrollToEnd called, '
+        'isLoadingOlder=${loadMoreNotifier.isLoadingOlder}, '
+        'isLoadingNewer=${loadMoreNotifier.isLoadingNewer}');
+    if (loadMoreNotifier.isLoadingNewer || loadMoreNotifier.isLoadingOlder) {
+      debugPrint('[ChatAnimatedList] _scrollToEnd: SKIPPED (loading in progress)');
+      return;
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients || !mounted) return;
